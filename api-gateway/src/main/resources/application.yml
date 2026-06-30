@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: ms-clientes
+          uri: ${MS_CLIENTES_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/clientes/**
+        - id: ms-reservas
+          uri: ${MS_RESERVAS_URI:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/reservas/**
+        - id: ms-mesas
+          uri: ${MS_MESAS_URI:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/mesas/**
+        - id: ms-menu
+          uri: ${MS_MENU_URI:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/menu/**
+        - id: ms-pedidos
+          uri: ${MS_PEDIDOS_URI:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/pedidos/**
+        - id: ms-empleados
+          uri: ${MS_EMPLEADOS_URI:http://localhost:8086}
+          predicates:
+            - Path=/api/v1/empleados/**
+        - id: ms-pagos
+          uri: ${MS_PAGOS_URI:http://localhost:8087}
+          predicates:
+            - Path=/api/v1/pagos/**
+        - id: ms-notificaciones
+          uri: ${MS_NOTIFICACIONES_URI:http://localhost:8088}
+          predicates:
+            - Path=/api/v1/notificaciones/**
+        - id: ms-reportes
+          uri: ${MS_REPORTES_URI:http://localhost:8089}
+          predicates:
+            - Path=/api/v1/reportes/**
+        - id: ms-inventario
+          uri: ${MS_INVENTARIO_URI:http://localhost:8090}
+          predicates:
+            - Path=/api/v1/inventario/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

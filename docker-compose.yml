@@ -1,0 +1,446 @@
+version: '3.8'
+
+services:
+
+  # ─────────────────────────────────────────
+  # BASES DE DATOS
+  # ─────────────────────────────────────────
+
+  db_clientes:
+    image: mysql:8.0
+    container_name: db_clientes
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_clientes
+    ports:
+      - "3307:3306"
+    volumes:
+      - vol_clientes:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_reservas:
+    image: mysql:8.0
+    container_name: db_reservas
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_reservas
+    ports:
+      - "3308:3306"
+    volumes:
+      - vol_reservas:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_mesas:
+    image: mysql:8.0
+    container_name: db_mesas
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_mesas
+    ports:
+      - "3309:3306"
+    volumes:
+      - vol_mesas:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_menu:
+    image: mysql:8.0
+    container_name: db_menu
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_menu
+    ports:
+      - "3310:3306"
+    volumes:
+      - vol_menu:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_pedidos:
+    image: mysql:8.0
+    container_name: db_pedidos
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_pedidos
+    ports:
+      - "3311:3306"
+    volumes:
+      - vol_pedidos:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_empleados:
+    image: mysql:8.0
+    container_name: db_empleados
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_empleados
+    ports:
+      - "3312:3306"
+    volumes:
+      - vol_empleados:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_pagos:
+    image: mysql:8.0
+    container_name: db_pagos
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_pagos
+    ports:
+      - "3313:3306"
+    volumes:
+      - vol_pagos:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_notificaciones:
+    image: mysql:8.0
+    container_name: db_notificaciones
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_notificaciones
+    ports:
+      - "3314:3306"
+    volumes:
+      - vol_notificaciones:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_reportes:
+    image: mysql:8.0
+    container_name: db_reportes
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_reportes
+    ports:
+      - "3315:3306"
+    volumes:
+      - vol_reportes:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_inventario:
+    image: mysql:8.0
+    container_name: db_inventario
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_inventario
+    ports:
+      - "3316:3306"
+    volumes:
+      - vol_inventario:/var/lib/mysql
+    networks:
+      - sistema-reservas-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────────
+  # MICROSERVICIOS
+  # ─────────────────────────────────────────
+
+  msclientes:
+    build:
+      context: .
+      dockerfile: msclientes/Dockerfile
+    container_name: ms-clientes
+    restart: on-failure
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_clientes:3306/db_clientes?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_clientes:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  msreservas:
+    build:
+      context: .
+      dockerfile: msreservas/Dockerfile
+    container_name: ms-reservas
+    restart: on-failure
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_reservas:3306/db_reservas?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_reservas:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  msmesas:
+    build:
+      context: .
+      dockerfile: msmesas/Dockerfile
+    container_name: ms-mesas
+    restart: on-failure
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_mesas:3306/db_mesas?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_mesas:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  msmenu:
+    build:
+      context: .
+      dockerfile: msmenu/Dockerfile
+    container_name: ms-menu
+    restart: on-failure
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_menu:3306/db_menu?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_menu:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  mspedidos:
+    build:
+      context: .
+      dockerfile: mspedidos/Dockerfile
+    container_name: ms-pedidos
+    restart: on-failure
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_pedidos:3306/db_pedidos?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_pedidos:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  msempleados:
+    build:
+      context: .
+      dockerfile: msempleados/Dockerfile
+    container_name: ms-empleados
+    restart: on-failure
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_empleados:3306/db_empleados?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_empleados:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  mspagos:
+    build:
+      context: .
+      dockerfile: mspagos/Dockerfile
+    container_name: ms-pagos
+    restart: on-failure
+    ports:
+      - "8087:8087"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_pagos:3306/db_pagos?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_pagos:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  msnotificaciones:
+    build:
+      context: .
+      dockerfile: msnotificaciones/Dockerfile
+    container_name: ms-notificaciones
+    restart: on-failure
+    ports:
+      - "8088:8088"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_notificaciones:3306/db_notificaciones?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_notificaciones:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  msreportes:
+    build:
+      context: .
+      dockerfile: msreportes/Dockerfile
+    container_name: ms-reportes
+    restart: on-failure
+    ports:
+      - "8089:8089"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_reportes:3306/db_reportes?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_reportes:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  msinventario:
+    build:
+      context: .
+      dockerfile: msinventario/Dockerfile
+    container_name: ms-inventario
+    restart: on-failure
+    ports:
+      - "8090:8090"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_inventario:3306/db_inventario?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      db_inventario:
+        condition: service_healthy
+    networks:
+      - sistema-reservas-net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: api-gateway
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    environment:
+      MS_CLIENTES_URI: http://ms-clientes:8081
+      MS_RESERVAS_URI: http://ms-reservas:8082
+      MS_MESAS_URI: http://ms-mesas:8083
+      MS_MENU_URI: http://ms-menu:8084
+      MS_PEDIDOS_URI: http://ms-pedidos:8085
+      MS_EMPLEADOS_URI: http://ms-empleados:8086
+      MS_PAGOS_URI: http://ms-pagos:8087
+      MS_NOTIFICACIONES_URI: http://ms-notificaciones:8088
+      MS_REPORTES_URI: http://ms-reportes:8089
+      MS_INVENTARIO_URI: http://ms-inventario:8090
+    depends_on:
+      msclientes:
+        condition: service_started
+      msreservas:
+        condition: service_started
+      msmesas:
+        condition: service_started
+      msmenu:
+        condition: service_started
+      mspedidos:
+        condition: service_started
+      msempleados:
+        condition: service_started
+      mspagos:
+        condition: service_started
+      msnotificaciones:
+        condition: service_started
+      msreportes:
+        condition: service_started
+      msinventario:
+        condition: service_started
+    networks:
+      - sistema-reservas-net
+
+# ─────────────────────────────────────────
+# VOLÚMENES (persistencia de datos)
+# ─────────────────────────────────────────
+volumes:
+  vol_clientes:
+  vol_reservas:
+  vol_mesas:
+  vol_menu:
+  vol_pedidos:
+  vol_empleados:
+  vol_pagos:
+  vol_notificaciones:
+  vol_reportes:
+  vol_inventario:
+
+# ─────────────────────────────────────────
+# RED INTERNA
+# ─────────────────────────────────────────
+networks:
+  sistema-reservas-net:
+    driver: bridge

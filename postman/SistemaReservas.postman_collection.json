@@ -1,0 +1,292 @@
+{
+	"info": {
+		"_postman_id": "7f8b9192-36c5-4d08-ae1a-bfdf7182fb01",
+		"name": "Sistema de Reservas - Restaurante",
+		"description": "Colección de peticiones HTTP para probar los microservicios a través del API Gateway (puerto 8080).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Clientes",
+			"item": [
+				{
+					"name": "Obtener Todos los Clientes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/clientes",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"clientes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Cliente por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/clientes/1",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"clientes",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Cliente",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Joaquin\",\n  \"apellido\": \"Oyarzun\",\n  \"email\": \"joaquin.oyarzun@example.com\",\n  \"telefono\": \"+56912345678\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/clientes",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"clientes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Cliente",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Joaquin Ignacio\",\n  \"apellido\": \"Oyarzun\",\n  \"email\": \"joaquin.oyarzun@example.com\",\n  \"telefono\": \"+56987654321\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/clientes/1",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"clientes",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Teléfono (PATCH)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/clientes/1/telefono?telefono=+56999999999",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"clientes",
+								"1",
+								"telefono"
+							],
+							"query": [
+								{
+									"key": "telefono",
+									"value": "+56999999999"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Desactivar Cliente",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/clientes/1",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"clientes",
+								"1"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reservas",
+			"item": [
+				{
+					"name": "Crear Reserva",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idCliente\": 1,\n  \"idMesa\": 4,\n  \"fechaReserva\": \"2026-06-20\",\n  \"horaInicio\": \"13:00:00\",\n  \"horaFin\": \"15:00:00\",\n  \"cantidadPersonas\": 4,\n  \"observaciones\": \"Mesa cerca de la ventana\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/reservas",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"reservas"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Inventario",
+			"item": [
+				{
+					"name": "Crear Insumo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Papas Fritas\",\n  \"descripcion\": \"Papas prefritas congeladas en bastón\",\n  \"cantidad\": 100,\n  \"unidad\": \"kg\",\n  \"stockMinimo\": 20\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/inventario",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"inventario"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Modificar Insumo",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Papas Fritas Premium\",\n  \"descripcion\": \"Papas artesanales cortadas a mano\",\n  \"cantidad\": 80,\n  \"unidad\": \"kg\",\n  \"stockMinimo\": 25\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/inventario/1",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"inventario",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ajustar Stock (PATCH)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/inventario/1/cantidad?cantidad=-10",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"inventario",
+								"1",
+								"cantidad"
+							],
+							"query": [
+								{
+									"key": "cantidad",
+									"value": "-10"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "gateway_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+}
