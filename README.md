@@ -1,112 +1,290 @@
-# Sistema de Reservas de Restaurante 🍽️
+# Sistema de Reservas de Restaurante
 
-Este es un sistema distribuido de gestión y reservas para restaurantes, construido bajo una arquitectura de **Microservicios** robusta, independiente y escalable utilizando **Java Spring Boot**, **MySQL**, **Docker** y **Docker Compose**.
+Este es un sistema distribuido de gestion y reservas para restaurantes, construido bajo una arquitectura de Microservicios independiente y escalable utilizando Java Spring Boot, MySQL, Docker, Docker Compose y Flyway para la migracion de bases de datos.
 
-El proyecto está diseñado bajo el patrón arquitectónico **Controller-Service-Repository (CSR)**, aplicando las mejores prácticas de la industria en cuanto a validación de datos, manejo global de excepciones, persistencia aislada y registro de logs de auditoría.
+El proyecto esta disenado bajo el patron arquitectonico Controller-Service-Repository (CSR), aplicando las mejores practicas de la industria en cuanto a validacion de datos, manejo global de excepciones, persistencia aislada, migraciones de base de datos automatizadas y registro de logs de auditoria.
 
 ---
 
-## 🛠️ Arquitectura del Sistema
+## Arquitectura del Sistema
 
-El sistema se compone de **10 microservicios independientes**, cada uno con su propia lógica de negocio y su propia base de datos dedicada (patrón *Database-per-Service*), comunicados a través de interfaces REST.
+El sistema se compone de 10 microservicios independientes y un API Gateway como punto unico de entrada. Cada microservicio cuenta con su propia logica de negocio y su propia base de datos dedicada (patron Database-per-Service), comunicados a traves de interfaces REST.
 
 ```
                     ┌─────────────────────────┐
                     │     Cliente / Postman   │
                     └────────────┬────────────┘
-                                 │ HTTP REST
-      ┌──────────────────────────┼──────────────────────────┐
-      ▼                          ▼                          ▼
-┌───────────┐              ┌───────────┐              ┌────────────┐
-│msclientes │              │msreservas │              │msinventario│
-│  (8081)   │              │  (8082)   │              │  (8090)    │
-└─────┬─────┘              └─────┬─────┘              └─────┬──────┘
-      │                          │                          │
-      ▼ (MySQL:3307)             ▼ (MySQL:3308)             ▼ (MySQL:3316)
-┌───────────┐              ┌───────────┐              ┌─────────────┐
-│db_clientes│              │db_reservas│              │db_inventario│
-└───────────┘              └───────────┘              └─────────────┘
+                                 │ HTTP REST (Puerto 8080)
+       ┌─────────────────────────┼──────────────────────────┐
+       ▼                         ▼                          ▼
+ ┌───────────┐             ┌───────────┐              ┌────────────┐
+ │msclientes │             │msreservas │              │msinventario│
+ │  (8081)   │             │  (8082)   │              │  (8090)    │
+ └─────┬─────┘             └─────┬─────┘              └─────┬──────┘
+       │                         │                          │
+       ▼ (MySQL:3307)            ▼ (MySQL:3308)             ▼ (MySQL:3316)
+ ┌───────────┐             ┌───────────┐              ┌─────────────┐
+ │db_clientes│             │db_reservas│              │db_inventario│
+ └───────────┘             └───────────┘              └─────────────┘
 ```
 
-### Características Técnicas Clave:
-* **Patrón CSR (Controller-Service-Repository):** Separación limpia de responsabilidades (Capa de entrada, Lógica de negocio y Persistencia).
-* **Manejo Global de Excepciones:** Respuestas HTTP estandarizadas en formato JSON estructurado ante fallos del negocio o validación (`GlobalExceptionHandler`).
-* **Bean Validation (`@Valid`):** Validación estricta a nivel de entrada mediante anotaciones (`@NotNull`, `@NotBlank`, `@Min`, `@Max`, `@Email`, `@Pattern`).
-* **Auditoría y Logs (SLF4J / Lombok):** Trazabilidad completa en consola de cada flujo y petición HTTP recibida (`@Slf4j`).
-* **Dockerización Total:** Automatización del ambiente mediante Docker Compose con arranque secuencial condicionado (`depends_on` + `healthcheck`).
+### Caracteristicas Tecnicas Clave
+
+* Patron CSR (Controller-Service-Repository): Separacion limpia de responsabilidades (Capa de entrada, Logica de negocio y Persistencia).
+* Manejo Global de Excepciones: Respuestas HTTP estandarizadas en formato JSON estructurado ante fallos de negocio o de validacion (mediante GlobalExceptionHandler).
+* Bean Validation (@Valid): Validacion estricta a nivel de entrada mediante anotaciones de Jakarta Validation (@NotNull, @NotBlank, @Min, @Max, @Email, @Pattern).
+* Auditoria y Logs (SLF4J / Lombok): Trazabilidad completa en consola de cada flujo y peticion HTTP recibida utilizando la anotacion @Slf4j.
+* Migraciones de Base de Datos Automaticas: Cada microservicio gestiona el ciclo de vida de su esquema de base de datos a traves de Flyway de forma automatica al iniciar.
+* Dockerizacion Total: Automatizacion del ambiente local mediante Docker Compose con arranque secuencial condicionado (depends_on y healthcheck).
+* Soporte para Compilacion Nativa: Configuracion optimizada para GraalVM Native Image, permitiendo generar binarios nativos ligeros y rapidos.
 
 ---
 
-## 📋 Inventario de Microservicios
+## Tecnologias y Dependencias Principales
 
-A continuación se detallan los puertos de red y bases de datos asignados a cada servicio para interactuar localmente:
+El proyecto utiliza las siguientes tecnologias en su pila de desarrollo:
 
-| Microservicio | Puerto API | Puerto DB (Local) | BD MySQL | Descripción |
-| :--- | :---: | :---: | :--- | :--- |
-| **`msclientes`** | `8081` | `3307` | `db_clientes` | Registro, perfiles y datos de contacto de clientes. |
-| **`msreservas`** | `8082` | `3308` | `db_reservas` | Creación y administración de reservas con validación de fechas futuras. |
-| **`msmesas`** | `8083` | `3309` | `db_mesas` | Control de mesas físicas, ubicación, capacidad y estados. |
-| **`msmenu`** | `8084` | `3310` | `db_menu` | Carta/Menú digital del restaurante (platos, categorías y precios). |
-| **`mspedidos`** | `8085` | `3311` | `db_pedidos` | Comandas tomadas a las mesas enlazadas a reservas y platos. |
-| **`msempleados`** | `8086` | `3312` | `db_empleados` | Control de personal, roles, cargos y datos de contacto. |
-| **`mspagos`** | `8087` | `3313` | `db_pagos` | Procesamiento de pagos, control de transacciones y estados. |
-| **`msnotificaciones`** | `8088` | `3314` | `db_notificaciones` | Disparadores y envíos de notificaciones por email/SMS a clientes. |
-| **`msreportes`** | `8089` | `3315` | `db_reportes` | Estadísticas generales y reportes financieros o de consumo. |
-| **`msinventario`** | `8090` | `3316` | `db_inventario` | Control de stock de insumos físicos con alerta de stock mínimo. |
+* Lenguaje y Runtime: Java 17 (Eclipse Temurin)
+* Framework Base: Spring Boot 3.2.0
+* Enrutamiento Centralizado: Spring Cloud Gateway 2023.0.0
+* Persistencia y ORM: Spring Data JPA (Hibernate)
+* Base de Datos Relacional: MySQL 8.0
+* Control de Versiones de Base de Datos: Flyway (flyway-core y flyway-mysql)
+* Documentacion de API: OpenAPI 3 / Swagger UI (springdoc-openapi-starter-webmvc-ui)
+* Pruebas y Cobertura: Spring Boot Starter Test y Jacoco Maven Plugin
+* Utilidades y Compilacion: Project Lombok, Maven 3.9.6 y GraalVM Native Build Tools
 
 ---
 
-## 🚀 Cómo Iniciar el Proyecto
+## Inventario de Microservicios y Esquemas de Base de Datos
 
-### Requisitos Previos:
-* [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado y en ejecución.
-* [Maven](https://maven.apache.org/) y [Java 17+](https://adoptium.net/es/) (solo si deseas compilar de manera manual sin Docker).
+A continuacion se detallan los puertos de red, bases de datos locales, esquemas de tablas y la descripcion de cada microservicio en el sistema:
 
-### Paso 1: Compilar y Construir las Imágenes Docker
-Desde la raíz del proyecto, ejecuta el siguiente comando para compilar el código de todos los módulos mediante Maven e inicializar las imágenes:
+### msclientes
+* Puerto API: 8081
+* Puerto DB Local: 3307
+* Base de Datos MySQL: db_clientes
+* Descripcion: Registro, perfiles y datos de contacto de clientes.
+* Esquema de Tabla (clientes):
+  * id_cliente (BIGINT, Primary Key, Auto Increment)
+  * nombre (VARCHAR(100), Not Null)
+  * apellido (VARCHAR(100), Not Null)
+  * email (VARCHAR(150), Not Null, Unique)
+  * telefono (VARCHAR(20), Not Null)
+  * activo (BOOLEAN, Not Null, Default True)
+
+### msreservas
+* Puerto API: 8082
+* Puerto DB Local: 3308
+* Base de Datos MySQL: db_reservas
+* Descripcion: Creacion y administracion de reservas con validaciones de fechas y estados.
+* Esquema de Tabla (reservas):
+  * id_reserva (BIGINT, Primary Key, Auto Increment)
+  * id_cliente (BIGINT, Not Null)
+  * id_mesa (BIGINT, Not Null)
+  * fecha_reserva (DATE, Not Null)
+  * hora_inicio (TIME, Not Null)
+  * hora_fin (TIME, Not Null)
+  * cantidad_personas (INT, Not Null)
+  * estado (VARCHAR(30), Not Null, Default 'PENDIENTE')
+  * observaciones (VARCHAR(500))
+
+### msmesas
+* Puerto API: 8083
+* Puerto DB Local: 3309
+* Base de Datos MySQL: db_mesas
+* Descripcion: Control de mesas fisicas, ubicacion, capacidad y estados de disponibilidad.
+* Esquema de Tabla (mesas):
+  * id_mesa (BIGINT, Primary Key, Auto Increment)
+  * numero (INT, Not Null, Unique)
+  * capacidad (INT, Not Null)
+  * ubicacion (VARCHAR(100), Not Null)
+  * disponible (BOOLEAN, Not Null, Default True)
+
+### msmenu
+* Puerto API: 8084
+* Puerto DB Local: 3310
+* Base de Datos MySQL: db_menu
+* Descripcion: Carta o menu digital del restaurante (platos, categorias y precios).
+* Esquema de Tabla (platos):
+  * id_plato (BIGINT, Primary Key, Auto Increment)
+  * nombre (VARCHAR(150), Not Null)
+  * descripcion (VARCHAR(500))
+  * precio (DECIMAL(10,2), Not Null)
+  * categoria (VARCHAR(100), Not Null)
+  * disponible (BOOLEAN, Not Null, Default True)
+
+### mspedidos
+* Puerto API: 8085
+* Puerto DB Local: 3311
+* Base de Datos MySQL: db_pedidos
+* Descripcion: Comandas tomadas en las mesas enlazadas a reservas y platos del menu.
+* Esquema de Tabla (pedidos):
+  * id_pedido (BIGINT, Primary Key, Auto Increment)
+  * id_reserva (BIGINT, Not Null)
+  * id_plato (BIGINT, Not Null)
+  * cantidad (INT, Not Null)
+  * precio_unitario (DECIMAL(10,2), Not Null)
+  * estado (VARCHAR(30), Not Null, Default 'PENDIENTE')
+
+### msempleados
+* Puerto API: 8086
+* Puerto DB Local: 3312
+* Base de Datos MySQL: db_empleados
+* Descripcion: Control del personal del restaurante, roles, cargos y datos de contacto.
+* Esquema de Tabla (empleados):
+  * id_empleado (BIGINT, Primary Key, Auto Increment)
+  * nombre (VARCHAR(100), Not Null)
+  * apellido (VARCHAR(100), Not Null)
+  * cargo (VARCHAR(100), Not Null)
+  * email (VARCHAR(150), Not Null, Unique)
+  * telefono (VARCHAR(20), Not Null)
+  * activo (BOOLEAN, Not Null, Default True)
+
+### mspagos
+* Puerto API: 8087
+* Puerto DB Local: 3313
+* Base de Datos MySQL: db_pagos
+* Descripcion: Procesamiento de pagos, control de transacciones y estados de facturacion.
+* Esquema de Tabla (pagos):
+  * id_pago (BIGINT, Primary Key, Auto Increment)
+  * id_reserva (BIGINT, Not Null)
+  * monto (DECIMAL(10,2), Not Null)
+  * metodo_pago (VARCHAR(50), Not Null)
+  * estado (VARCHAR(30), Not Null, Default 'PENDIENTE')
+  * fecha_pago (DATETIME, Not Null, Default Current_Timestamp)
+
+### msnotificaciones
+* Puerto API: 8088
+* Puerto DB Local: 3314
+* Base de Datos MySQL: db_notificaciones
+* Descripcion: Disparadores y envios de notificaciones por email o SMS a clientes.
+* Esquema de Tabla (notificaciones):
+  * id_notificacion (BIGINT, Primary Key, Auto Increment)
+  * id_cliente (BIGINT, Not Null)
+  * tipo (VARCHAR(50), Not Null)
+  * mensaje (VARCHAR(1000), Not Null)
+  * fecha_envio (DATETIME, Not Null, Default Current_Timestamp)
+  * leida (BOOLEAN, Not Null, Default False)
+
+### msreportes
+* Puerto API: 8089
+* Puerto DB Local: 3315
+* Base de Datos MySQL: db_reportes
+* Descripcion: Estadisticas generales y reportes financieros o de consumo.
+* Esquema de Tabla (reportes):
+  * id_reporte (BIGINT, Primary Key, Auto Increment)
+  * tipo (VARCHAR(100), Not Null)
+  * fecha_generacion (DATETIME, Not Null, Default Current_Timestamp)
+  * descripcion (VARCHAR(500))
+  * datos (TEXT)
+
+### msinventario
+* Puerto API: 8090
+* Puerto DB Local: 3316
+* Base de Datos MySQL: db_inventario
+* Descripcion: Control de stock de insumos fisicos con alertas de stock minimo.
+* Esquema de Tabla (inventario):
+  * id_item (BIGINT, Primary Key, Auto Increment)
+  * nombre (VARCHAR(150), Not Null)
+  * descripcion (VARCHAR(500))
+  * cantidad (INT, Not Null, Default 0)
+  * unidad (VARCHAR(50), Not Null)
+  * stock_minimo (INT, Not Null, Default 0)
+
+### api-gateway
+* Puerto API: 8080
+* Puerto DB Local: No aplica
+* Base de Datos MySQL: No aplica
+* Descripcion: Punto de entrada unificado que enruta de manera inteligente las solicitudes a cada uno de los microservicios correspondientes segun el path de la URL.
+
+---
+
+## Como Iniciar el Proyecto Localmente
+
+### Requisitos Previos
+
+* Docker Desktop instalado y en ejecucion.
+* Maven y Java 17 o superior (necesarios unicamente si deseas compilar de manera manual sin Docker).
+
+### Paso 1: Compilar y Construir las Imagenes Docker
+
+Desde la raiz del proyecto, ejecuta el siguiente comando para compilar el codigo fuente de todos los modulos utilizando Maven e inicializar las imagenes Docker:
+
 ```bash
 docker-compose build --no-cache
 ```
 
 ### Paso 2: Levantar todos los Servicios y Bases de Datos
-Para encender el clúster completo de contenedores en segundo plano:
+
+Para encender el cluster completo de contenedores en segundo plano:
+
 ```bash
 docker-compose up -d
 ```
-*Esto iniciará las 10 instancias de bases de datos, aplicará el script `init.sql` (creación de tablas/esquemas) y posteriormente arrancará los 10 microservicios de forma ordenada.*
 
-### Paso 3: Monitorear Logs de un Servicio Específico
-Si deseas ver lo que ocurre en tiempo real dentro del microservicio de Inventario u otro en particular:
+Este comando iniciara las 10 instancias de bases de datos de forma aislada, ejecutara los scripts de inicializacion y las migraciones de Flyway, y posteriormente arrancara los microservicios en el orden configurado en depends_on.
+
+### Paso 3: Monitorear Logs de un Servicio Especifico
+
+Si deseas inspeccionar el comportamiento o logs en tiempo real de algun microservicio (por ejemplo, el de reservas):
+
 ```bash
-docker-compose logs -f ms-inventario
+docker-compose logs -f ms-reservas
 ```
 
 ### Paso 4: Detener y Limpiar el Entorno
-Para apagar todos los contenedores y remover las redes internas creadas:
+
+Para apagar los contenedores y remover las redes internas creadas por Docker Compose:
+
 ```bash
 docker-compose down
 ```
 
 ---
 
-## 🗄️ Conexión a Bases de Datos (HeidiSQL / DBeaver)
+## Conexion a Bases de Datos Locales
 
-Para inspeccionar las tablas y datos que se generan en tiempo real:
+Para inspeccionar y realizar consultas directas a los datos del sistema en ejecucion:
 
-1. Abre tu gestor de base de datos preferido (HeidiSQL, DBeaver, MySQL Workbench).
-2. Crea una nueva conexión con los siguientes datos comunes:
-   * **Host:** `127.0.0.1` (o `localhost`)
-   * **Usuario:** `root`
-   * **Contraseña:** `root`
-3. Asigna el **Puerto Local** correspondiente de la tabla de arriba según la base de datos que desees inspeccionar (ej: puerto `3316` para ver `db_inventario`).
+1. Abre tu herramienta de administracion de bases de datos favorita (HeidiSQL, DBeaver, MySQL Workbench, etc.).
+2. Crea una nueva conexion con los siguientes datos comunes:
+   * Host: 127.0.0.1 (o localhost)
+   * Usuario: root
+   * Contrasena: root
+3. Asigna el Puerto Local correspondiente de la tabla de microservicios segun la base de datos que desees conectar (por ejemplo, puerto 3308 para inspeccionar db_reservas).
 
 ---
 
-## ✉️ Plantillas JSON para Pruebas (Postman)
+## Documentacion de APIs y Swagger UI
 
-A continuación tienes ejemplos listos para copiar y pegar en el cuerpo (`Body` -> `raw` -> `JSON`) de tus solicitudes en Postman:
+Dado que el proyecto tiene integrada la dependencia springdoc-openapi, es posible acceder a la interfaz interactiva de Swagger UI para cada microservicio de forma directa. Esto te permitira ver los endpoints detallados, esquemas de entrada/salida y realizar pruebas directamente.
 
-### Crear Cliente (`POST http://localhost:8081/api/v1/clientes`)
+Para acceder a la documentacion interactiva de cada microservicio en ejecucion local, ingresa a las siguientes direcciones en tu navegador:
+
+* msclientes Swagger UI: http://localhost:8081/swagger-ui.html
+* msreservas Swagger UI: http://localhost:8082/swagger-ui.html
+* msmesas Swagger UI: http://localhost:8083/swagger-ui.html
+* msmenu Swagger UI: http://localhost:8084/swagger-ui.html
+* mspedidos Swagger UI: http://localhost:8085/swagger-ui.html
+* msempleados Swagger UI: http://localhost:8086/swagger-ui.html
+* mspagos Swagger UI: http://localhost:8087/swagger-ui.html
+* msnotificaciones Swagger UI: http://localhost:8088/swagger-ui.html
+* msreportes Swagger UI: http://localhost:8089/swagger-ui.html
+* msinventario Swagger UI: http://localhost:8090/swagger-ui.html
+
+---
+
+## Plantillas JSON para Pruebas (Postman)
+
+Puedes realizar peticiones directamente al API Gateway (puerto 8080) utilizando la coleccion de Postman incluida en el repositorio:
+[postman/SistemaReservas.postman_collection.json](file:///c:/Users/joaxo/Downloads/Fullstack_2/SistemaReservas_Final/SistemaReservas/postman/SistemaReservas.postman_collection.json)
+
+A continuacion, se muestran plantillas JSON de ejemplo para las solicitudes de creacion y modificacion de recursos:
+
+### Crear Cliente
+* Endpoint: POST http://localhost:8080/api/v1/clientes
+* Body JSON:
 ```json
 {
   "nombre": "Joaquin",
@@ -116,7 +294,9 @@ A continuación tienes ejemplos listos para copiar y pegar en el cuerpo (`Body` 
 }
 ```
 
-### Crear Reserva (`POST http://localhost:8082/api/v1/reservas`)
+### Crear Reserva
+* Endpoint: POST http://localhost:8080/api/v1/reservas
+* Body JSON:
 ```json
 {
   "idCliente": 1,
@@ -129,18 +309,22 @@ A continuación tienes ejemplos listos para copiar y pegar en el cuerpo (`Body` 
 }
 ```
 
-### Crear Insumo en Inventario (`POST http://localhost:8090/api/v1/inventario`)
+### Crear Insumo en Inventario
+* Endpoint: POST http://localhost:8080/api/v1/inventario
+* Body JSON:
 ```json
 {
   "nombre": "Papas Fritas",
-  "descripcion": "Papas prefritas congeladas en bastón",
+  "descripcion": "Papas prefritas congeladas en baston",
   "cantidad": 100,
   "unidad": "kg",
   "stockMinimo": 20
 }
 ```
 
-### Modificar Ítem de Inventario Completo (`PUT http://localhost:8090/api/v1/inventario/1`)
+### Modificar Item de Inventario Completo
+* Endpoint: PUT http://localhost:8080/api/v1/inventario/1
+* Body JSON:
 ```json
 {
   "nombre": "Papas Fritas Premium",
@@ -151,35 +335,72 @@ A continuación tienes ejemplos listos para copiar y pegar en el cuerpo (`Body` 
 }
 ```
 
-### Ajustar Stock de Inventario Parcial (`PATCH http://localhost:8090/api/v1/inventario/1/cantidad?cantidad=-10`)
-*Nota: Este endpoint de PATCH no requiere cuerpo JSON en el body, la cantidad a sumar/restar se envía directamente en la URL como Query Parameter.*
+### Ajustar Stock de Inventario Parcial
+* Endpoint: PATCH http://localhost:8080/api/v1/inventario/1/cantidad?cantidad=-10
+* Descripcion: Este endpoint no requiere body en formato JSON, la cantidad a sumar o restar del inventario se envia directamente en la URL como Query Parameter.
 
 ---
 
-## 🔀 Estrategia de Branching (GitHub Flow)
+## Estrategia de Branching (GitHub Flow)
 
-Para mantener la estabilidad del código en producción y coordinar el desarrollo del equipo, se sigue la estrategia **GitHub Flow**:
+Para coordinar el desarrollo de caracteristicas de manera estructurada en el equipo, se utiliza la metodologia GitHub Flow:
 
-1. **Crear una rama a partir de `main`**: Cada nueva característica, corrección o tarea debe desarrollarse en su propia rama con un nombre descriptivo.
+1. Crear una rama a partir de main: Cada nueva tarea, feature o correccion debe desarrollarse en su propia rama con un nombre descriptivo.
    ```bash
    git checkout -b feature/agregar-api-gateway
    ```
-2. **Realizar Commits descriptivos**: Realizar commits con mensajes claros explicando qué se cambió.
+2. Realizar Commits descriptivos: Registrar los cambios de forma clara bajo el estandar Conventional Commits.
    ```bash
    git commit -m "feat: implementar api-gateway con Spring Cloud Gateway"
    ```
-3. **Subir la rama al repositorio remoto**:
+3. Subir la rama al repositorio remoto:
    ```bash
    git push origin feature/agregar-api-gateway
    ```
-4. **Abrir un Pull Request (PR)**: Abrir un PR en GitHub contra la rama `main` para discutir cambios y realizar code reviews.
-5. **Verificar Pruebas e Integración**: Asegurarse de que el pipeline de CI pase y que el porcentaje de cobertura de JaCoCo sea óptimo.
-6. **Merge a `main`**: Una vez aprobado, el PR se fusiona a `main` y la rama de la característica se elimina del repositorio remoto.
+4. Abrir un Pull Request (PR): Crear el PR en GitHub contra la rama main para revision de codigo por parte del equipo.
+5. Ejecucion de Pruebas e Integracion: Validar que los pipelines de integracion continua pasen con exito y la cobertura de codigo con JaCoCo sea la esperada.
+6. Fusion a main: Una vez aprobado el PR por el equipo, realizar la integracion y eliminar la rama del repositorio remoto.
 
 ---
 
-## 🚀 API Gateway y Pruebas Postman
+## Guia de Despliegue en la Nube (Cloud Deployment)
 
-El sistema ahora cuenta con un **API Gateway** centralizado en el puerto **`8080`**. Puedes enrutar todas tus peticiones a través de este único punto de acceso.
+El diseno del sistema basado en microservicios dockerizados y parametrizados a traves de variables de entorno permite un despliegue directo en multiples plataformas cloud. A continuacion, se presenta una guia detallada con las arquitecturas de despliegue sugeridas y los cambios tecnicos requeridos para entornos de produccion.
 
-* **Colección de Postman**: Se incluye una colección lista para importar en [postman/SistemaReservas.postman_collection.json](file:///c:/Users/joaxo/Downloads/Fullstack_2/SistemaReservas_Final/SistemaReservas/postman/SistemaReservas.postman_collection.json). Esta colección utiliza la variable `{{gateway_url}}` (por defecto `http://localhost:8080`) para enviar peticiones enrutadas de manera transparente hacia cada microservicio.
+### Modelos de Arquitectura Recomendados
+
+#### Servidor Virtual Unico (VPS / VM)
+Consiste en aprovisionar una maquina virtual (por ejemplo, AWS EC2, DigitalOcean Droplet o Google Compute Engine) donde se configure Docker y Docker Compose para correr todo el stack de la misma manera que en local.
+* Adecuado para: Entornos de prueba, demos o staging.
+* Recursos minimos: Se requiere un servidor con al menos 8 GB o 16 GB de memoria RAM para soportar los 11 contenedores Java/Spring Boot y las instancias de MySQL de forma estable.
+
+#### Servicios de Contenedores Gestionados (Recomendado)
+Consiste en subir las imagenes de los contenedores a un registro de imagenes (como AWS ECR, Docker Hub o Google Container Registry) y desplegar cada microservicio de manera independiente en servicios cloud optimizados para contenedores como AWS ECS (con Fargate), Google Cloud Run o Azure Container Apps.
+* Adecuado para: Entornos de produccion reales, escalables y con alta disponibilidad.
+* Ventajas: Escalabilidad automatica independiente para cada microservicio, administracion de carga nativa y ausencia de servidores fisicos que mantener.
+
+### Cambios Tecnicos Necesarios para Produccion en la Nube
+
+Para garantizar la seguridad, persistencia y rendimiento del sistema en la nube, es necesario realizar las siguientes adecuaciones:
+
+#### 1. Migracion a un Servicio de Base de Datos Relacional Gestionado
+En produccion, no se recomienda ejecutar bases de datos MySQL dentro de contenedores efimeros (como los definidos en el docker-compose.yml local) debido al riesgo de perdida de datos ante reinicios.
+* Accion: Crear una instancia de base de datos gestionada en la nube utilizando servicios como AWS RDS o Google Cloud SQL. Para optimizar costos, se puede configurar una sola base de datos MySQL en la nube y crear en ella los 10 esquemas independientes (db_clientes, db_reservas, etc.).
+* Configuracion: Reemplazar las variables de entorno SPRING_DATASOURCE_URL en los contenedores de los microservicios para que apunten al endpoint de conexion del servicio cloud de base de datos, en lugar del host del contenedor local.
+
+#### 2. Gestion Segura de Credenciales y Secretos
+Los archivos de propiedades locales utilizan actualmente contrasenas predeterminadas en texto plano (root/root). Esto representa un alto riesgo de seguridad en produccion.
+* Accion: Utilizar servicios de gestion de secretos cloud como AWS Secrets Manager, AWS Systems Manager Parameter Store o Azure Key Vault para inyectar de forma segura las credenciales de base de datos en tiempo de ejecucion.
+* Configuracion: Modificar los entornos de ejecucion para mapear las variables SPRING_DATASOURCE_USERNAME y SPRING_DATASOURCE_PASSWORD desde el almacen de secretos del proveedor cloud.
+
+#### 3. Resolucion de Nombres y Service Discovery
+En el entorno local, el API Gateway enruta las peticiones basandose en la red bridge interna de Docker (por ejemplo, mapeando MS_CLIENTES_URI=http://ms-clientes:8081).
+* Accion: Si los contenedores son desplegados en servicios independientes como Google Cloud Run o AWS ECS sin una red local compartida, se debe configurar un servicio de Service Discovery (como AWS Cloud Map o Eureka Server) o bien actualizar las variables de entorno de enrutamiento del API Gateway con las URLs internas o publicas reales provistas por la plataforma en la nube para cada servicio.
+
+#### 4. Seguridad de Red y Configuracion de CORS / SSL
+* Accion: Habilitar certificados SSL/TLS (HTTPS) para el API Gateway mediante un balanceador de carga o un servicio proxy en la nube (como Cloudflare o AWS Application Load Balancer).
+* Configuracion: Configurar adecuadamente el control de CORS en el API Gateway y los microservicios para autorizar unicamente las peticiones HTTP originadas desde el dominio oficial de la aplicacion cliente/frontend, y bloquear accesos no autorizados en los puertos individuales de los microservicios (restringiendolos para que solo acepten trafico interno proveniente del API Gateway).
+
+#### 5. Optimizacion de Recursos con Compilacion Nativa (Spring Native)
+Las aplicaciones Spring Boot estandar basadas en JVM pueden tener tiempos de arranque mas lentos y requerir mas memoria RAM.
+* Accion: Compilar los microservicios utilizando el perfil nativo de GraalVM preconfigurado en el pom.xml. Ejecutando la construccion con el comando `mvn clean package -Pnative`, el compilador genera un binario nativo que reduce el uso de memoria a unos 30-50 MB por microservicio y disminuye el tiempo de inicio a milisegundos, optimizando en gran medida los costos de alojamiento en la nube.
