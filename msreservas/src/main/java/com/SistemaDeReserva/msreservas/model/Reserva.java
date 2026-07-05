@@ -5,6 +5,14 @@ import lombok.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+/**
+ * Entidad de Dominio - Reserva.java
+ * 
+ * Descripcion: Entidad JPA que mapea la tabla de base de datos para la gestión del dominio Reservas.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Entity @Table(name="reservas")
 @Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class Reserva {

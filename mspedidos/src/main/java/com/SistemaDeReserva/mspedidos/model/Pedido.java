@@ -3,6 +3,14 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import java.math.BigDecimal;
+/**
+ * Entidad de Dominio - Pedido.java
+ * 
+ * Descripcion: Entidad JPA que mapea la tabla de base de datos para la gestión del dominio Pedidos.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Entity @Table(name="pedidos")
 @Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class Pedido {

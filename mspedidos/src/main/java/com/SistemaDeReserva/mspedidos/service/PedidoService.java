@@ -10,6 +10,14 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Servicio de Negocio - PedidoService.java
+ * 
+ * Descripcion: Clase de servicio que encapsula la lógica de negocio para la gestión de mspedidos.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -20,6 +28,10 @@ public class PedidoService {
     private static final Set<String> ESTADOS_VALIDOS = Set.of(
             "PENDIENTE", "EN_PREPARACION", "LISTO", "ENTREGADO", "CANCELADO");
 
+    /**
+     * Obtiene todos los registros existentes en el microservicio mspedidos.
+     * @return ResponseEntity con la lista de elementos
+     */
     public List<PedidoResponseDTO> obtenerTodos() {
         log.info("Obteniendo todos los pedidos");
         List<PedidoResponseDTO> result = repo.findAll().stream().map(this::toDTO).collect(Collectors.toList());
@@ -27,6 +39,11 @@ public class PedidoService {
         return result;
     }
 
+    /**
+     * Busca y retorna un registro especifico por su identificador unico.
+     * @param id identificador unico del registro
+     * @return ResponseEntity con los detalles del registro
+     */
     public PedidoResponseDTO obtenerPorId(Long id) {
         log.info("Obteniendo pedido por ID: {}", id);
         PedidoResponseDTO result = toDTO(repo.findById(id).orElseThrow(() -> new PedidoNotFoundException(id)));
@@ -34,6 +51,9 @@ public class PedidoService {
         return result;
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public List<PedidoResponseDTO> porReserva(Long idReserva) {
         log.info("Obteniendo pedidos por reserva ID: {}", idReserva);
         List<PedidoResponseDTO> result = repo.findByIdReserva(idReserva).stream().map(this::toDTO).collect(Collectors.toList());
@@ -41,6 +61,11 @@ public class PedidoService {
         return result;
     }
 
+    /**
+     * Registra y crea un nuevo elemento en la base de datos.
+     * @param dto datos de creacion encapsulados en el DTO
+     * @return ResponseEntity con el registro creado
+     */
     public PedidoResponseDTO crear(PedidoRequestDTO dto) {
         log.info("Creando pedido: {}", dto);
         Pedido p = Pedido.builder()
@@ -55,6 +80,9 @@ public class PedidoService {
         return result;
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public PedidoResponseDTO cambiarEstado(Long id, String estado) {
         log.info("Cambiando estado pedido ID: {} a {}", id, estado);
         if (!ESTADOS_VALIDOS.contains(estado))
@@ -66,6 +94,12 @@ public class PedidoService {
         return result;
     }
 
+    /**
+     * Actualiza un registro existente identificado por su ID.
+     * @param id identificador del elemento
+     * @param dto nuevos datos del registro
+     * @return ResponseEntity con el registro actualizado
+     */
     public PedidoResponseDTO actualizar(Long id, PedidoRequestDTO dto) {
         log.info("Actualizando pedido ID: {}", id);
         Pedido p = repo.findById(id).orElseThrow(() -> new PedidoNotFoundException(id));
@@ -79,6 +113,11 @@ public class PedidoService {
         return result;
     }
 
+    /**
+     * Elimina o desactiva logicamente un registro por su identificador unico.
+     * @param id identificador unico a eliminar
+     * @return ResponseEntity indicando el exito de la operacion (No Content)
+     */
     public void eliminar(Long id) {
         log.info("Eliminando pedido ID: {}", id);
         repo.findById(id).orElseThrow(() -> new PedidoNotFoundException(id));
@@ -86,6 +125,9 @@ public class PedidoService {
         log.info("Pedido ID: {} eliminado correctamente", id);
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     private PedidoResponseDTO toDTO(Pedido p) {
         return PedidoResponseDTO.builder()
                 .idPedido(p.getIdPedido())

@@ -3,6 +3,14 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
+/**
+ * DTO (Data Transfer Object) - ReservaRequestDTO.java
+ * 
+ * Descripcion: Objeto de transferencia de datos (DTO) para la comunicación del microservicio msreservas.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class ReservaRequestDTO {
     @NotNull private Long idCliente;

@@ -4,6 +4,14 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+/**
+ * Entidad de Dominio - Pago.java
+ * 
+ * Descripcion: Entidad JPA que mapea la tabla de base de datos para la gestión del dominio Pagos.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Entity @Table(name="pagos")
 @Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class Pago {

@@ -9,6 +9,14 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Servicio de Negocio - EmpleadoService.java
+ * 
+ * Descripcion: Clase de servicio que encapsula la lógica de negocio para la gestión de msempleados.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -16,21 +24,38 @@ public class EmpleadoService {
 
     private final EmpleadoRepository repo;
 
+    /**
+     * Obtiene todos los registros existentes en el microservicio msempleados.
+     * @return ResponseEntity con la lista de elementos
+     */
     public List<EmpleadoResponseDTO> obtenerTodos() {
         log.info("Obteniendo todos los empleados activos");
         return repo.findByActivoTrue().stream().map(this::toDTO).collect(Collectors.toList());
     }
 
+    /**
+     * Busca y retorna un registro especifico por su identificador unico.
+     * @param id identificador unico del registro
+     * @return ResponseEntity con los detalles del registro
+     */
     public EmpleadoResponseDTO obtenerPorId(Long id) {
         log.info("Buscando empleado con ID: {}", id);
         return toDTO(repo.findById(id).orElseThrow(() -> new EmpleadoNotFoundException(id)));
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public List<EmpleadoResponseDTO> porCargo(String cargo) {
         log.info("Buscando empleados por cargo: {}", cargo);
         return repo.findByCargo(cargo).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
+    /**
+     * Registra y crea un nuevo elemento en la base de datos.
+     * @param dto datos de creacion encapsulados en el DTO
+     * @return ResponseEntity con el registro creado
+     */
     public EmpleadoResponseDTO crear(EmpleadoRequestDTO dto) {
         log.info("Creando empleado con email: {}", dto.getEmail());
         boolean emailExiste = repo.findAll().stream()
@@ -49,6 +74,12 @@ public class EmpleadoService {
         return result;
     }
 
+    /**
+     * Actualiza un registro existente identificado por su ID.
+     * @param id identificador del elemento
+     * @param dto nuevos datos del registro
+     * @return ResponseEntity con el registro actualizado
+     */
     public EmpleadoResponseDTO actualizar(Long id, EmpleadoRequestDTO dto) {
         log.info("Actualizando empleado ID: {}", id);
         Empleado e = repo.findById(id).orElseThrow(() -> new EmpleadoNotFoundException(id));
@@ -60,6 +91,11 @@ public class EmpleadoService {
         return toDTO(repo.save(e));
     }
 
+    /**
+     * Elimina o desactiva logicamente un registro por su identificador unico.
+     * @param id identificador unico a eliminar
+     * @return ResponseEntity indicando el exito de la operacion (No Content)
+     */
     public void desactivar(Long id) {
         log.info("Desactivando empleado ID: {}", id);
         Empleado e = repo.findById(id).orElseThrow(() -> new EmpleadoNotFoundException(id));
@@ -67,6 +103,9 @@ public class EmpleadoService {
         repo.save(e);
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public EmpleadoResponseDTO actualizarCargo(Long id, String cargo) {
         log.info("Actualizando cargo empleado ID: {}", id);
         Empleado e = repo.findById(id).orElseThrow(() -> new EmpleadoNotFoundException(id));
@@ -74,6 +113,9 @@ public class EmpleadoService {
         return toDTO(repo.save(e));
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     private EmpleadoResponseDTO toDTO(Empleado e) {
         return EmpleadoResponseDTO.builder()
                 .idEmpleado(e.getIdEmpleado())

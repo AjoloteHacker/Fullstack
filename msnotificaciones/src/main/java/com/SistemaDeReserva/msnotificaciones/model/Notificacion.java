@@ -3,6 +3,14 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import java.time.LocalDateTime;
+/**
+ * Entidad de Dominio - Notificacion.java
+ * 
+ * Descripcion: Entidad JPA que mapea la tabla de base de datos para la gestión del dominio Notificaciones.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Entity @Table(name="notificaciones")
 @Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class Notificacion {

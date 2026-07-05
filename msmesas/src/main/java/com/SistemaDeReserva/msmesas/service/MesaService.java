@@ -9,6 +9,14 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Servicio de Negocio - MesaService.java
+ * 
+ * Descripcion: Clase de servicio que encapsula la lógica de negocio para la gestión de msmesas.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -16,6 +24,10 @@ public class MesaService {
 
     private final MesaRepository repo;
 
+    /**
+     * Obtiene todos los registros existentes en el microservicio msmesas.
+     * @return ResponseEntity con la lista de elementos
+     */
     public List<MesaResponseDTO> obtenerTodas() {
         log.info("Obteniendo todas las mesas");
         List<MesaResponseDTO> result = repo.findAll().stream().map(this::toDTO).collect(Collectors.toList());
@@ -23,6 +35,9 @@ public class MesaService {
         return result;
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public List<MesaResponseDTO> disponibles() {
         log.info("Obteniendo mesas disponibles");
         List<MesaResponseDTO> result = repo.findByDisponibleTrue().stream().map(this::toDTO).collect(Collectors.toList());
@@ -30,6 +45,11 @@ public class MesaService {
         return result;
     }
 
+    /**
+     * Busca y retorna un registro especifico por su identificador unico.
+     * @param id identificador unico del registro
+     * @return ResponseEntity con los detalles del registro
+     */
     public MesaResponseDTO obtenerPorId(Long id) {
         log.info("Obteniendo mesa por ID: {}", id);
         MesaResponseDTO result = toDTO(repo.findById(id).orElseThrow(() -> new MesaNotFoundException(id)));
@@ -37,6 +57,11 @@ public class MesaService {
         return result;
     }
 
+    /**
+     * Registra y crea un nuevo elemento en la base de datos.
+     * @param dto datos de creacion encapsulados en el DTO
+     * @return ResponseEntity con el registro creado
+     */
     public MesaResponseDTO crear(MesaRequestDTO dto) {
         log.info("Creando mesa numero: {}", dto.getNumero());
         boolean numeroExiste = repo.findAll().stream()
@@ -55,6 +80,12 @@ public class MesaService {
         return result;
     }
 
+    /**
+     * Actualiza un registro existente identificado por su ID.
+     * @param id identificador del elemento
+     * @param dto nuevos datos del registro
+     * @return ResponseEntity con el registro actualizado
+     */
     public MesaResponseDTO actualizar(Long id, MesaRequestDTO dto) {
         log.info("Actualizando mesa ID: {}", id);
         Mesa m = repo.findById(id).orElseThrow(() -> new MesaNotFoundException(id));
@@ -71,6 +102,9 @@ public class MesaService {
         return result;
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public MesaResponseDTO cambiarDisponibilidad(Long id, Boolean disponible) {
         log.info("Cambiando disponibilidad de mesa ID: {} a {}", id, disponible);
         Mesa m = repo.findById(id).orElseThrow(() -> new MesaNotFoundException(id));
@@ -80,6 +114,11 @@ public class MesaService {
         return result;
     }
 
+    /**
+     * Elimina o desactiva logicamente un registro por su identificador unico.
+     * @param id identificador unico a eliminar
+     * @return ResponseEntity indicando el exito de la operacion (No Content)
+     */
     public void eliminar(Long id) {
         log.info("Eliminando mesa ID: {}", id);
         repo.findById(id).orElseThrow(() -> new MesaNotFoundException(id));
@@ -87,6 +126,9 @@ public class MesaService {
         log.info("Mesa ID: {} eliminada correctamente", id);
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     private MesaResponseDTO toDTO(Mesa m) {
         return MesaResponseDTO.builder()
                 .idMesa(m.getIdMesa())

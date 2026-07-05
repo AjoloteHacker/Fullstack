@@ -2,6 +2,14 @@ package com.SistemaDeReserva.msinventario.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+/**
+ * Entidad de Dominio - ItemInventario.java
+ * 
+ * Descripcion: Entidad JPA que mapea la tabla de base de datos para la gestión del dominio Inventario.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Entity @Table(name="inventario")
 @Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class ItemInventario {

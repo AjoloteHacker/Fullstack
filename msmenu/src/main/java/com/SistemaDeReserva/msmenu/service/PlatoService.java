@@ -9,6 +9,14 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Servicio de Negocio - PlatoService.java
+ * 
+ * Descripcion: Clase de servicio que encapsula la lógica de negocio para la gestión de msmenu.
+ * 
+ * @author Sistema de Reservas de Restaurante
+ * @version 1.0.0
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -16,6 +24,10 @@ public class PlatoService {
 
     private final PlatoRepository repo;
 
+    /**
+     * Obtiene todos los registros existentes en el microservicio msmenu.
+     * @return ResponseEntity con la lista de elementos
+     */
     public List<PlatoResponseDTO> obtenerTodos() {
         log.info("Obteniendo todos los platos");
         List<PlatoResponseDTO> result = repo.findAll().stream().map(this::toDTO).collect(Collectors.toList());
@@ -23,6 +35,9 @@ public class PlatoService {
         return result;
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public List<PlatoResponseDTO> disponibles() {
         log.info("Obteniendo platos disponibles");
         List<PlatoResponseDTO> result = repo.findByDisponibleTrue().stream().map(this::toDTO).collect(Collectors.toList());
@@ -30,6 +45,9 @@ public class PlatoService {
         return result;
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public List<PlatoResponseDTO> porCategoria(String cat) {
         log.info("Obteniendo platos por categoria: {}", cat);
         List<PlatoResponseDTO> result = repo.findByCategoria(cat).stream().map(this::toDTO).collect(Collectors.toList());
@@ -37,6 +55,11 @@ public class PlatoService {
         return result;
     }
 
+    /**
+     * Busca y retorna un registro especifico por su identificador unico.
+     * @param id identificador unico del registro
+     * @return ResponseEntity con los detalles del registro
+     */
     public PlatoResponseDTO obtenerPorId(Long id) {
         log.info("Obteniendo plato por ID: {}", id);
         PlatoResponseDTO result = toDTO(repo.findById(id).orElseThrow(() -> new PlatoNotFoundException(id)));
@@ -44,6 +67,11 @@ public class PlatoService {
         return result;
     }
 
+    /**
+     * Registra y crea un nuevo elemento en la base de datos.
+     * @param dto datos de creacion encapsulados en el DTO
+     * @return ResponseEntity con el registro creado
+     */
     public PlatoResponseDTO crear(PlatoRequestDTO dto) {
         log.info("Creando plato: {}", dto.getNombre());
         Plato p = Plato.builder()
@@ -58,6 +86,12 @@ public class PlatoService {
         return result;
     }
 
+    /**
+     * Actualiza un registro existente identificado por su ID.
+     * @param id identificador del elemento
+     * @param dto nuevos datos del registro
+     * @return ResponseEntity con el registro actualizado
+     */
     public PlatoResponseDTO actualizar(Long id, PlatoRequestDTO dto) {
         log.info("Actualizando plato ID: {}", id);
         Plato p = repo.findById(id).orElseThrow(() -> new PlatoNotFoundException(id));
@@ -70,6 +104,9 @@ public class PlatoService {
         return result;
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     public PlatoResponseDTO cambiarDisponibilidad(Long id, Boolean disponible) {
         log.info("Cambiando disponibilidad de plato ID: {} a {}", id, disponible);
         Plato p = repo.findById(id).orElseThrow(() -> new PlatoNotFoundException(id));
@@ -79,6 +116,11 @@ public class PlatoService {
         return result;
     }
 
+    /**
+     * Elimina o desactiva logicamente un registro por su identificador unico.
+     * @param id identificador unico a eliminar
+     * @return ResponseEntity indicando el exito de la operacion (No Content)
+     */
     public void eliminar(Long id) {
         log.info("Eliminando plato ID: {}", id);
         repo.findById(id).orElseThrow(() -> new PlatoNotFoundException(id));
@@ -86,6 +128,9 @@ public class PlatoService {
         log.info("Plato ID: {} eliminado correctamente", id);
     }
 
+    /**
+     * Ejecuta un proceso dentro de la capa arquitectonica.
+     */
     private PlatoResponseDTO toDTO(Plato p) {
         return PlatoResponseDTO.builder()
                 .idPlato(p.getIdPlato())
