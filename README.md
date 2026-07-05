@@ -241,6 +241,35 @@ Para apagar los contenedores y remover las redes internas creadas por Docker Com
 docker-compose down
 ```
 
+### Resolucion de Problemas Comunes
+
+#### 1. Error "failed to connect to the docker API ... no such file or directory"
+Este error ocurre si el servicio o daemon de Docker no esta corriendo en tu sistema.
+* **Solucion**: Inicia el daemon de Docker:
+  ```bash
+  sudo systemctl start docker
+  ```
+
+#### 2. Error "permission denied while trying to connect to the docker API"
+Ocurre si tu usuario actual no tiene permisos suficientes para acceder al socket de Docker (`/var/run/docker.sock`).
+* **Solucion rapida**: Ejecuta los comandos anteponiendo `sudo` (por ejemplo: `sudo docker-compose up -d`).
+* **Solucion permanente**: Agrega tu usuario al grupo de Docker para ejecutar comandos sin `sudo`:
+  ```bash
+  sudo usermod -aG docker $USER
+  ```
+  *(Despues de ejecutar esto, cierra y abre una nueva terminal o ejecuta `newgrp docker` para aplicar los cambios).*
+
+#### 3. Advertencia "Docker Compose requires buildx plugin to be installed"
+Ocurre cuando no tienes instalado el plugin Buildx, necesario para las compilaciones multi-etapa de Docker.
+* **Solucion en Arch Linux**:
+  ```bash
+  sudo pacman -S docker-buildx
+  ```
+* **Solucion en Debian/Ubuntu**:
+  ```bash
+  sudo apt-get install docker-buildx-plugin
+  ```
+
 ---
 
 ## Conexion a Bases de Datos Locales
