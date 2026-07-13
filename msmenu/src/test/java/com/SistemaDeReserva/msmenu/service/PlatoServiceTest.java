@@ -102,4 +102,113 @@ public class PlatoServiceTest {
         assertEquals(1L, res.getIdPlato());
         assertEquals("Pizza", res.getNombre());
     }
+
+    @Test
+    public void testDisponibles() {
+        Plato p = Plato.builder()
+                .idPlato(1L)
+                .nombre("Pizza")
+                .disponible(true)
+                .build();
+
+        when(repo.findByDisponibleTrue()).thenReturn(List.of(p));
+
+        List<PlatoResponseDTO> res = service.disponibles();
+        assertNotNull(res);
+        assertEquals(1, res.size());
+        assertTrue(res.get(0).getDisponible());
+    }
+
+    @Test
+    public void testPorCategoria() {
+        Plato p = Plato.builder()
+                .idPlato(1L)
+                .nombre("Pizza")
+                .categoria("Italiana")
+                .build();
+
+        when(repo.findByCategoria("Italiana")).thenReturn(List.of(p));
+
+        List<PlatoResponseDTO> res = service.porCategoria("Italiana");
+        assertNotNull(res);
+        assertEquals(1, res.size());
+        assertEquals("Italiana", res.get(0).getCategoria());
+    }
+
+    @Test
+    public void testActualizarExitoso() {
+        PlatoRequestDTO request = PlatoRequestDTO.builder()
+                .nombre("Pizza Modificada")
+                .descripcion("Pizza margarita")
+                .precio(new BigDecimal("12.50"))
+                .categoria("Italiana")
+                .build();
+
+        Plato existente = Plato.builder()
+                .idPlato(1L)
+                .nombre("Pizza")
+                .descripcion("Pizza margarita")
+                .precio(new BigDecimal("10.50"))
+                .categoria("Italiana")
+                .disponible(true)
+                .build();
+
+        Plato guardado = Plato.builder()
+                .idPlato(1L)
+                .nombre("Pizza Modificada")
+                .descripcion("Pizza margarita")
+                .precio(new BigDecimal("12.50"))
+                .categoria("Italiana")
+                .disponible(true)
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(existente));
+        when(repo.save(any(Plato.class))).thenReturn(guardado);
+
+        PlatoResponseDTO res = service.actualizar(1L, request);
+
+        assertNotNull(res);
+        assertEquals("Pizza Modificada", res.getNombre());
+        assertEquals(new BigDecimal("12.50"), res.getPrecio());
+    }
+
+    @Test
+    public void testCambiarDisponibilidadExitoso() {
+        Plato existente = Plato.builder()
+                .idPlato(1L)
+                .nombre("Pizza")
+                .disponible(true)
+                .build();
+
+        Plato guardado = Plato.builder()
+                .idPlato(1L)
+                .nombre("Pizza")
+                .disponible(false)
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(existente));
+        when(repo.save(any(Plato.class))).thenReturn(guardado);
+
+        PlatoResponseDTO res = service.cambiarDisponibilidad(1L, false);
+
+        assertNotNull(res);
+        assertFalse(res.getDisponible());
+    }
+
+    @Test
+    public void testEliminarExitoso() {
+        Plato existente = Plato.builder()
+                .idPlato(1L)
+                .nombre("Pizza")
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(existente));
+        doNothing().when(repo).deleteById(1L);
+
+        assertDoesNotThrow(() -> {
+            service.eliminar(1L);
+        });
+
+        verify(repo, times(1)).deleteById(1L);
+    }
 }

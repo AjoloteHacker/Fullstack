@@ -368,6 +368,48 @@ A continuacion, se muestran plantillas JSON de ejemplo para las solicitudes de c
 * Endpoint: PATCH http://localhost:8080/api/v1/inventario/1/cantidad?cantidad=-10
 * Descripcion: Este endpoint no requiere body en formato JSON, la cantidad a sumar o restar del inventario se envia directamente en la URL como Query Parameter.
 
+
+---
+
+## Pruebas Unitarias y Cobertura de Código (JaCoCo)
+
+El proyecto cuenta con un entorno completo de pruebas automatizadas para garantizar la confiabilidad y calidad del código en las capas de **Controlador (REST API)** y **Servicio (Lógica de Negocio)**.
+
+### Pilas Tecnológicas Utilizadas para Pruebas:
+* **JUnit 5**: Framework para la ejecución de pruebas.
+* **Mockito**: Creación de simulacros (mocks) de dependencias (repositorios y servicios).
+* **MockMvc**: Simulación de peticiones HTTP (GET, POST, PUT, PATCH, DELETE) sobre los controladores de Spring Boot.
+* **JaCoCo (Java Code Coverage)**: Análisis del porcentaje de líneas y ramas de código cubiertas por los tests.
+
+### Comandos de Ejecución de Pruebas:
+
+Desde la raíz del proyecto (donde se encuentra el `pom.xml` padre), puedes ejecutar:
+
+* **Correr pruebas de todo el proyecto y generar reportes**:
+  ```bash
+  mvn clean test
+  ```
+* **Correr pruebas únicamente de un microservicio específico** (ej. `msclientes`):
+  ```bash
+  mvn clean test -pl msclientes
+  ```
+
+### Visualización de Reportes de Cobertura (JaCoCo):
+Cada vez que se ejecutan los tests de forma exitosa, se compila un reporte HTML independiente en la ruta de cada microservicio:
+`[nombre-del-microservicio]/target/site/jacoco/index.html`
+
+Enlaces locales a los reportes individuales:
+* **msclientes**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/msclientes/target/site/jacoco/index.html)
+* **msreservas**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/msreservas/target/site/jacoco/index.html)
+* **msmesas**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/msmesas/target/site/jacoco/index.html)
+* **msmenu**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/msmenu/target/site/jacoco/index.html)
+* **mspedidos**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/mspedidos/target/site/jacoco/index.html)
+* **msempleados**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/msempleados/target/site/jacoco/index.html)
+* **mspagos**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/mspagos/target/site/jacoco/index.html)
+* **msnotificaciones**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/msnotificaciones/target/site/jacoco/index.html)
+* **msinventario**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/msinventario/target/site/jacoco/index.html)
+* **msreportes**: [Ver Cobertura](file:///home/juegolote/Fullstack/Fullstack/msreportes/target/site/jacoco/index.html)
+
 ---
 
 ## Estrategia de Branching (GitHub Flow)

@@ -103,4 +103,134 @@ public class PedidoServiceTest {
         assertEquals(1L, res.getIdPedido());
         assertEquals("PENDIENTE", res.getEstado());
     }
+
+    @Test
+    public void testPorReserva() {
+        Pedido p = Pedido.builder()
+                .idPedido(1L)
+                .idReserva(10L)
+                .idPlato(20L)
+                .cantidad(2)
+                .precioUnitario(new BigDecimal("15.00"))
+                .estado("PENDIENTE")
+                .build();
+
+        when(repo.findByIdReserva(10L)).thenReturn(List.of(p));
+
+        List<PedidoResponseDTO> res = service.porReserva(10L);
+        assertNotNull(res);
+        assertEquals(1, res.size());
+        assertEquals(10L, res.get(0).getIdReserva());
+    }
+
+    @Test
+    public void testCambiarEstadoExitoso() {
+        Pedido p = Pedido.builder()
+                .idPedido(1L)
+                .idReserva(10L)
+                .idPlato(20L)
+                .cantidad(2)
+                .precioUnitario(new BigDecimal("15.00"))
+                .estado("PENDIENTE")
+                .build();
+
+        Pedido guardado = Pedido.builder()
+                .idPedido(1L)
+                .idReserva(10L)
+                .idPlato(20L)
+                .cantidad(2)
+                .precioUnitario(new BigDecimal("15.00"))
+                .estado("EN_PREPARACION")
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(p));
+        when(repo.save(any(Pedido.class))).thenReturn(guardado);
+
+        PedidoResponseDTO res = service.cambiarEstado(1L, "EN_PREPARACION");
+        assertNotNull(res);
+        assertEquals("EN_PREPARACION", res.getEstado());
+    }
+
+    @Test
+    public void testCambiarEstadoInvalido() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.cambiarEstado(1L, "INVALID_STATE");
+        });
+    }
+
+    @Test
+    public void testActualizarExitoso() {
+        PedidoRequestDTO request = PedidoRequestDTO.builder()
+                .idReserva(10L)
+                .idPlato(20L)
+                .cantidad(3)
+                .precioUnitario(new BigDecimal("15.00"))
+                .build();
+
+        Pedido p = Pedido.builder()
+                .idPedido(1L)
+                .idReserva(10L)
+                .idPlato(20L)
+                .cantidad(2)
+                .precioUnitario(new BigDecimal("15.00"))
+                .estado("PENDIENTE")
+                .build();
+
+        Pedido guardado = Pedido.builder()
+                .idPedido(1L)
+                .idReserva(10L)
+                .idPlato(20L)
+                .cantidad(3)
+                .precioUnitario(new BigDecimal("15.00"))
+                .estado("PENDIENTE")
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(p));
+        when(repo.save(any(Pedido.class))).thenReturn(guardado);
+
+        PedidoResponseDTO res = service.actualizar(1L, request);
+        assertNotNull(res);
+        assertEquals(3, res.getCantidad());
+    }
+
+    @Test
+    public void testActualizarNoPendiente() {
+        PedidoRequestDTO request = PedidoRequestDTO.builder()
+                .idReserva(10L)
+                .idPlato(20L)
+                .cantidad(3)
+                .precioUnitario(new BigDecimal("15.00"))
+                .build();
+
+        Pedido p = Pedido.builder()
+                .idPedido(1L)
+                .idReserva(10L)
+                .idPlato(20L)
+                .cantidad(2)
+                .precioUnitario(new BigDecimal("15.00"))
+                .estado("LISTO")
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(p));
+
+        assertThrows(IllegalStateException.class, () -> {
+            service.actualizar(1L, request);
+        });
+    }
+
+    @Test
+    public void testEliminarExitoso() {
+        Pedido p = Pedido.builder()
+                .idPedido(1L)
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(p));
+        doNothing().when(repo).deleteById(1L);
+
+        assertDoesNotThrow(() -> {
+            service.eliminar(1L);
+        });
+
+        verify(repo, times(1)).deleteById(1L);
+    }
 }

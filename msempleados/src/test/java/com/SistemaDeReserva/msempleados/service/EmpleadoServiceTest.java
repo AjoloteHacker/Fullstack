@@ -133,4 +133,98 @@ public class EmpleadoServiceTest {
             service.crear(request);
         });
     }
+
+    @Test
+    public void testPorCargo() {
+        Empleado e = Empleado.builder()
+                .idEmpleado(1L)
+                .nombre("Ana")
+                .cargo("Mesera")
+                .build();
+
+        when(repo.findByCargo("Mesera")).thenReturn(List.of(e));
+
+        List<EmpleadoResponseDTO> res = service.porCargo("Mesera");
+        assertNotNull(res);
+        assertEquals(1, res.size());
+        assertEquals("Mesera", res.get(0).getCargo());
+    }
+
+    @Test
+    public void testActualizarExitoso() {
+        EmpleadoRequestDTO request = EmpleadoRequestDTO.builder()
+                .nombre("Ana Modificada")
+                .apellido("Gomez")
+                .cargo("Mesera")
+                .email("ana@example.com")
+                .telefono("+56912345678")
+                .build();
+
+        Empleado e = Empleado.builder()
+                .idEmpleado(1L)
+                .nombre("Ana")
+                .apellido("Gomez")
+                .cargo("Mesera")
+                .email("ana@example.com")
+                .telefono("+56912345678")
+                .activo(true)
+                .build();
+
+        Empleado guardado = Empleado.builder()
+                .idEmpleado(1L)
+                .nombre("Ana Modificada")
+                .apellido("Gomez")
+                .cargo("Mesera")
+                .email("ana@example.com")
+                .telefono("+56912345678")
+                .activo(true)
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(e));
+        when(repo.save(any(Empleado.class))).thenReturn(guardado);
+
+        EmpleadoResponseDTO res = service.actualizar(1L, request);
+        assertNotNull(res);
+        assertEquals("Ana Modificada", res.getNombre());
+    }
+
+    @Test
+    public void testActualizarCargo() {
+        Empleado e = Empleado.builder()
+                .idEmpleado(1L)
+                .nombre("Ana")
+                .cargo("Mesera")
+                .build();
+
+        Empleado guardado = Empleado.builder()
+                .idEmpleado(1L)
+                .nombre("Ana")
+                .cargo("Administradora")
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(e));
+        when(repo.save(any(Empleado.class))).thenReturn(guardado);
+
+        EmpleadoResponseDTO res = service.actualizarCargo(1L, "Administradora");
+        assertNotNull(res);
+        assertEquals("Administradora", res.getCargo());
+    }
+
+    @Test
+    public void testDesactivar() {
+        Empleado e = Empleado.builder()
+                .idEmpleado(1L)
+                .nombre("Ana")
+                .activo(true)
+                .build();
+
+        when(repo.findById(1L)).thenReturn(Optional.of(e));
+        when(repo.save(any(Empleado.class))).thenReturn(e);
+
+        assertDoesNotThrow(() -> {
+            service.desactivar(1L);
+        });
+
+        assertFalse(e.getActivo());
+    }
 }
